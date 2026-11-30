@@ -15,11 +15,10 @@ use Illuminate\Support\Facades\Schema;
 class InstallProduction extends Command
 {
     protected $signature = 'jalmex:install 
-                            {--force : Ejecutar sin solicitar confirmación interactiva}
-                            {--from-sql : Inicializar ejecutando directamente el volcado database_backup_mysql.sql}
+                            {--force : Omitir confirmaciones interactivas (requerido para entornos no interactivos)}
                             {--admin-password= : Contraseña personalizada para el superadministrador}';
 
-    protected $description = 'Instalador integral automatizado para el despliegue en producción de Plásticos JalMex';
+    protected $description = 'Instalador integral automatizado para el despliegue inicial en producción de Plásticos JalMex';
 
     public function handle(): int
     {
@@ -29,7 +28,7 @@ class InstallProduction extends Command
         $this->line('<bg=green;fg=white;options=bold>  ============================================================  </>');
         $this->newLine();
 
-        // 1. Verificar Conexión a la Base de Datos
+        // 1. Verificación Previa de Conexión a la Base de Datos
         $this->info('1/4 Verificando conexión a la base de datos...');
         try {
             DB::connection()->getPdo();
@@ -37,44 +36,51 @@ class InstallProduction extends Command
             $dbDriver = DB::connection()->getDriverName();
             $this->line("   <fg=green>✓ Conexión establecida exitosamente con {$dbDriver} [{$dbName}].</>");
         } catch (\Throwable $e) {
-            $this->error("   ✗ Error de conexión: " . $e->getMessage());
-            $this->error("   Por favor verifica que DB_HOST, DB_DATABASE, DB_USERNAME y DB_PASSWORD en .env sean correctos.");
+            $this->error("   ✗ Error de conexión con la base de datos.");
+            $this->error("   Detalle: " . $e->getMessage());
+            $this->error("   Por favor verifica que DB_HOST, DB_DATABASE, DB_USERNAME y DB_PASSWORD en el archivo .env sean correctos.");
             return Command::FAILURE;
         }
 
-        // 2. Instalación de Esquema y Datos Iniciales
-        $this->newLine();
-        $this->info('2/4 Configurando esquema de base de datos y catálogo...');
-
-        if ($this->option('from-sql')) {
-            $sqlFile = database_path('database_backup_mysql.sql');
-            if (!file_exists($sqlFile)) {
-                $this->error("   ✗ No se encontró el archivo: {$sqlFile}");
-                return Command::FAILURE;
-            }
-            $this->line("   Importando volcado SQL completo ({$sqlFile})...");
-            $sql = file_get_contents($sqlFile);
-            DB::unprepared($sql);
-            $this->line('   <fg=green>✓ Volcado SQL importado exitosamente.</>');
-        } else {
-            $this->line('   Ejecutando migraciones de base de datos...');
-            Artisan::call('migrate', ['--force' => true]);
-            $this->line('   <fg=green>✓ Migraciones completadas.</>');
-
-            $this->line('   Poblando roles, permisos, categorías y catálogo inicial...');
-            Artisan::call('db:seed', ['--force' => true]);
-            $this->line('   <fg=green>✓ Catálogo inicial y configuraciones cargadas.</>');
+        // 2. Comprobar si la base de datos ya contiene tablas existentes
+        $existingTables = Schema::getTableListing();
+        if (in_array('users', $existingTables) || in_array('products', $existingTables)) {
+            $this->newLine();
+            $this->warn('   [AVISO DE SEGURIDAD] La base de datos ya contiene tablas del sistema.');
+            $this->warn('   Operación abortada de forma segura para proteger la información existente.');
+            $this->line('   <fg=yellow>El instalador NO ejecuta operaciones destructivas (DROP TABLE, migrate:fresh ni db:wipe).</>');
+            $this->newLine();
+            return Command::FAILURE;
         }
 
-        // 3. Configuración del Superadministrador
+        // 3. Confirmación interactiva si no se especificó --force
+        if (!$this->option('force')) {
+            if (!$this->confirm('¿Deseas proceder con la instalación inicial de Plásticos JalMex?', true)) {
+                $this->info('Instalación cancelada por el usuario.');
+                return Command::SUCCESS;
+            }
+        }
+
+        // 4. Mecanismo Único de Instalación: Migraciones y Seeders Idempotentes
+        $this->newLine();
+        $this->info('2/4 Configurando esquema de base de datos y catálogo...');
+        $this->line('   Ejecutando migraciones de base de datos...');
+        Artisan::call('migrate', ['--force' => true]);
+        $this->line('   <fg=green>✓ Estructura de tablas creada exitosamente.</>');
+
+        $this->line('   Poblando roles, permisos, categorías y catálogo inicial...');
+        Artisan::call('db:seed', ['--force' => true]);
+        $this->line('   <fg=green>✓ Catálogo inicial y configuraciones cargadas.</>');
+
+        // 5. Configuración del Superadministrador (Sin exponer contraseña en pantalla)
         $this->newLine();
         $this->info('3/4 Verificando cuenta de Superadministrador...');
         $superAdminRole = Role::where('slug', 'super_admin')->first();
         if ($superAdminRole) {
             $adminEmail = 'admin@plasticosjalmex.com';
-            $password = $this->option('admin-password') ?: 'Jalmex@2026#Secure!X9k';
+            $password = $this->option('admin-password') ?: env('ADMIN_INITIAL_PASSWORD', 'Jalmex@2026#Secure!X9k');
 
-            $user = User::updateOrCreate(
+            User::updateOrCreate(
                 ['email' => $adminEmail],
                 [
                     'name' => 'Roman Administrador',
@@ -84,13 +90,13 @@ class InstallProduction extends Command
                 ]
             );
 
-            $this->line("   <fg=green>✓ Usuario Superadministrador listo: {$adminEmail}</>");
-            $this->line("   <fg=yellow>  Contraseña activa: {$password}</>");
+            $this->line("   <fg=green>✓ Cuenta de Superadministrador configurada: {$adminEmail}</>");
+            $this->line('   <fg=green>✓ Credencial privada aplicada de forma segura (sin impresión en pantalla).</>');
         }
 
-        // 4. Optimización de Caché para Producción
+        // 6. Optimización de Caché para Producción
         $this->newLine();
-        $this->info('4/4 Optimizando caché de rutas y configuraciones...');
+        $this->info('4/4 Optimizando caché de producción...');
         try {
             Artisan::call('config:cache');
             Artisan::call('route:cache');
@@ -100,7 +106,7 @@ class InstallProduction extends Command
             $this->warn('   ! Aviso: No se pudo compilar caché automática: ' . $e->getMessage());
         }
 
-        // Resumen
+        // Resumen Final
         $this->newLine();
         $tableCount = count(Schema::getTableListing());
         $productCount = Product::count();
