@@ -149,4 +149,56 @@ class AdminProductTest extends TestCase
         $response->assertRedirect(route('admin.products.index'));
         $this->assertDatabaseMissing('products', ['id' => $product->id]);
     }
+
+    public function test_admin_can_upload_and_delete_product_images(): void
+    {
+        Storage::fake('public');
+
+        $imageFile = UploadedFile::fake()->create('test_product.jpg', 100, 'image/jpeg');
+
+        $payload = [
+            'name' => 'Envase Ámbar 100ml',
+            'sku' => 'ENV-AMB-100',
+            'category_id' => $this->category->id,
+            'is_active' => true,
+            'images' => [$imageFile]
+        ];
+
+        $response = $this->actingAs($this->admin)->post(route('admin.products.store'), $payload);
+        $response->assertRedirect(route('admin.products.index'));
+
+        $product = Product::where('sku', 'ENV-AMB-100')->first();
+        $this->assertNotNull($product);
+        $this->assertCount(1, $product->images);
+
+        $image = $product->images->first();
+        $this->assertTrue((bool)$image->is_primary);
+
+        // Delete image
+        $deleteResponse = $this->actingAs($this->admin)->delete(route('admin.images.destroy', $image));
+        $deleteResponse->assertRedirect();
+        $this->assertDatabaseMissing('product_images', ['id' => $image->id]);
+    }
+
+    public function test_admin_can_set_primary_image(): void
+    {
+        Storage::fake('public');
+
+        $product = Product::create([
+            'name' => 'Envase Dosificador',
+            'slug' => 'envase-dosificador',
+            'sku' => 'ENV-DOS-01',
+            'category_id' => $this->category->id,
+            'is_active' => true,
+        ]);
+
+        $img1 = $product->images()->create(['image_path' => 'products/img1.webp', 'is_primary' => true, 'order' => 0]);
+        $img2 = $product->images()->create(['image_path' => 'products/img2.webp', 'is_primary' => false, 'order' => 1]);
+
+        $response = $this->actingAs($this->admin)->patch(route('admin.images.primary', $img2));
+        $response->assertRedirect();
+
+        $this->assertFalse((bool)$img1->fresh()->is_primary);
+        $this->assertTrue((bool)$img2->fresh()->is_primary);
+    }
 }
