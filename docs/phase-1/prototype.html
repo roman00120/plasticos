@@ -1,0 +1,771 @@
+<!DOCTYPE html>
+<html lang="es" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Plásticos JalMex — Prototipo Oficial de Catálogo Digital (Fase 1)</title>
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            jalmex: {
+              50: '#F2FBF6',
+              100: '#E3F5EB',
+              200: '#C2EBD2',
+              500: '#19A95B',
+              600: '#138E4A',
+              700: '#0D7A3E', /* Verde Institucional Oficial */
+              800: '#0A6232',
+              900: '#063D1F',
+            },
+            accent: {
+              50: '#FEECEE',
+              100: '#FCD7DA',
+              600: '#D32F2F', /* Rojo Corporativo Oficial */
+              700: '#B71C1C',
+            },
+            wa: {
+              DEFAULT: '#25D366',
+              dark: '#1EBE5D'
+            }
+          },
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'Segoe UI', 'Roboto', 'sans-serif'],
+            heading: ['Plus Jakarta Sans', 'Inter', 'sans-serif'],
+          }
+        }
+      }
+    }
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+  <style>
+    body { font-family: 'Inter', sans-serif; }
+    h1, h2, h3, .font-heading { font-family: 'Plus Jakarta Sans', sans-serif; }
+  </style>
+</head>
+<body class="bg-white text-slate-800 antialiased min-h-screen flex flex-col">
+
+  <!-- ========================================== -->
+  <!-- BARRA DE CONTROL DEL PROTOTIPO (FASE 1)    -->
+  <!-- ========================================== -->
+  <aside class="bg-slate-900 text-white text-xs px-4 py-2 border-b border-slate-700 flex flex-wrap items-center justify-between gap-3 sticky top-0 z-50 shadow-md">
+    <div class="flex items-center gap-2">
+      <span class="inline-block w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse"></span>
+      <span class="font-bold text-slate-200">Plásticos JalMex — Prototipo Fiel a Imagen Oficial (Fase 1)</span>
+      <span class="hidden lg:inline-block px-2 py-0.5 rounded bg-slate-800 text-emerald-400 border border-slate-700 text-[11px]">
+        Reglas: Sin Precios • Sin Carrito • WhatsApp Directo
+      </span>
+    </div>
+    <div class="flex items-center gap-1.5 bg-slate-800 p-1 rounded-lg border border-slate-700">
+      <span class="text-slate-400 font-medium px-2 hidden sm:inline">Vistas:</span>
+      <button onclick="switchView('home')" id="btn-view-home" class="px-3 py-1 rounded font-medium transition text-white bg-jalmex-700 text-xs">
+        1. Portada (Home)
+      </button>
+      <button onclick="switchView('catalog')" id="btn-view-catalog" class="px-3 py-1 rounded font-medium transition text-slate-300 hover:text-white hover:bg-slate-700 text-xs">
+        2. Catálogo & Filtros
+      </button>
+      <button onclick="switchView('product')" id="btn-view-product" class="px-3 py-1 rounded font-medium transition text-slate-300 hover:text-white hover:bg-slate-700 text-xs">
+        3. Ficha Técnica
+      </button>
+      <button onclick="switchView('admin')" id="btn-view-admin" class="px-3 py-1 rounded font-medium transition text-slate-300 hover:text-white hover:bg-slate-700 text-xs">
+        4. Panel Admin
+      </button>
+    </div>
+  </aside>
+
+  <!-- ========================================== -->
+  <!-- 1. BARRA SUPERIOR INFORMATIVA (TOPBAR)     -->
+  <!-- ========================================== -->
+  <div id="public-header-container">
+    <div class="bg-jalmex-700 text-white text-[12px] py-2 px-4 sm:px-8 border-b border-jalmex-800">
+      <div class="max-w-7xl mx-auto flex flex-wrap justify-between items-center gap-2 font-medium">
+        <div class="flex items-center gap-4 sm:gap-6 flex-wrap">
+          <span class="flex items-center gap-1.5">
+            <svg class="w-4 h-4 text-emerald-200" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16V6a1 1 0 00-1-1H4a1 1 0 00-1 1v10a1 1 0 001 1h1m8-1a1 1 0 01-1 1H9m4-1V8a1 1 0 011-1h2.586a1 1 0 01.707.293l3.414 3.414a1 1 0 01.293.707V16a1 1 0 01-1 1h-1m-6-1a1 1 0 001 1h1M5 17a2 2 0 104 0m-4 0a2 2 0 114 0m6 0a2 2 0 104 0m-4 0a2 2 0 114 0"/></svg>
+            Envíos a toda la República Mexicana
+          </span>
+          <span class="hidden md:inline-block text-jalmex-600">|</span>
+          <span class="hidden md:flex items-center gap-1.5">
+            <svg class="w-4 h-4 text-emerald-200" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/></svg>
+            Calidad y seguridad en cada envase
+          </span>
+          <span class="hidden lg:inline-block text-jalmex-600">|</span>
+          <span class="hidden lg:flex items-center gap-1.5">
+            <svg class="w-4 h-4 text-emerald-200" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M18.364 5.636l-3.536 3.536m0 5.656l3.536 3.536M9.172 9.172L5.636 5.636m3.536 9.192l-3.536 3.536M21 12a9 9 0 11-18 0 9 9 0 0118 0zm-5 0a4 4 0 11-8 0 4 4 0 018 0z"/></svg>
+            Atención comercial personalizada
+          </span>
+        </div>
+        <div>
+          <a href="https://wa.me/523312345678" target="_blank" class="flex items-center gap-1.5 font-bold hover:text-emerald-200 transition">
+            <svg class="w-4 h-4 text-wa" fill="currentColor" viewBox="0 0 24 24"><path d="M.057 24l1.687-6.163c-1.041-1.804-1.588-3.849-1.587-5.946.003-6.556 5.338-11.891 11.893-11.891 3.181.001 6.167 1.24 8.413 3.488 2.245 2.248 3.481 5.236 3.48 8.414-.003 6.557-5.338 11.892-11.893 11.892-1.99-.001-3.951-.5-5.688-1.448l-6.305 1.654zm6.597-3.807c1.676.995 3.276 1.591 5.392 1.592 5.448 0 9.886-4.434 9.889-9.885.002-5.462-4.415-9.89-9.881-9.892-5.452 0-9.887 4.434-9.889 9.884-.001 2.225.651 3.891 1.746 5.634l-.999 3.648 3.742-.981z"/></svg>
+            Contáctanos por WhatsApp
+          </a>
+        </div>
+      </div>
+    </div>
+
+    <!-- 2. ENCABEZADO PRINCIPAL (HEADER) -->
+    <header class="bg-white border-b border-slate-200">
+      <div class="max-w-7xl mx-auto px-4 sm:px-8 py-4 flex items-center justify-between gap-6">
+        <!-- LOGO OFICIAL JALMEX -->
+        <div class="flex items-center gap-3 cursor-pointer flex-shrink-0" onclick="switchView('home')">
+          <!-- Símbolo entrelazado rojo y verde -->
+          <div class="flex items-center -space-x-2">
+            <div class="w-8 h-8 rounded-full bg-accent-600 opacity-95 flex items-center justify-center text-white font-bold text-xs shadow"></div>
+            <div class="w-8 h-8 rounded-full bg-jalmex-700 opacity-95 flex items-center justify-center text-white font-bold text-xs shadow -ml-3"></div>
+          </div>
+          <div>
+            <div class="text-2xl font-black tracking-tight leading-none">
+              <span class="text-slate-900">Plásticos</span><span class="text-jalmex-700">JalMex</span>
+            </div>
+            <p class="text-[9px] text-slate-500 font-bold uppercase tracking-widest mt-0.5">ENVASES PARA LA VIDA DIARIA</p>
+          </div>
+        </div>
+
+        <!-- BUSCADOR CENTRAL CON BOTÓN ROJO -->
+        <div class="flex-1 max-w-xl hidden md:block">
+          <div class="relative flex items-center">
+            <input type="text" placeholder="Buscar envases, tapas, bombas..." 
+                   class="w-full pl-11 pr-14 py-2.5 rounded-full border border-slate-300 bg-white text-sm focus:outline-none focus:ring-2 focus:ring-jalmex-700 shadow-sm"
+                   onkeydown="if(event.key === 'Enter') switchView('catalog')">
+            <div class="absolute left-4 text-slate-400">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+            </div>
+            <button onclick="switchView('catalog')" class="absolute right-1 w-9 h-9 bg-accent-600 hover:bg-accent-700 text-white rounded-full flex items-center justify-center shadow transition" title="Buscar">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+            </button>
+          </div>
+        </div>
+
+        <!-- ACCIONES ADAPTADAS (CERO CARRITO NI FAVORITOS) -->
+        <div class="flex items-center gap-3">
+          <button onclick="openWhatsAppModal('Atención Inmediata', 'TOP')" class="hidden sm:inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-jalmex-700 hover:bg-jalmex-800 text-white text-xs font-bold shadow transition">
+            <svg class="w-4 h-4 text-emerald-300" fill="currentColor" viewBox="0 0 24 24"><path d="M.057 24l1.687-6.163c-1.041-1.804-1.588-3.849-1.587-5.946.003-6.556 5.338-11.891 11.893-11.891 3.181.001 6.167 1.24 8.413 3.488 2.245 2.248 3.481 5.236 3.48 8.414-.003 6.557-5.338 11.892-11.893 11.892-1.99-.001-3.951-.5-5.688-1.448l-6.305 1.654zm6.597-3.807c1.676.995 3.276 1.591 5.392 1.592 5.448 0 9.886-4.434 9.889-9.885.002-5.462-4.415-9.89-9.881-9.892-5.452 0-9.887 4.434-9.889 9.884-.001 2.225.651 3.891 1.746 5.634l-.999 3.648 3.742-.981z"/></svg>
+            <span>Cotizar por WhatsApp</span>
+          </button>
+          <button onclick="switchView('admin')" class="px-3 py-1.5 rounded-lg border border-slate-300 text-slate-700 text-xs font-semibold hover:bg-slate-100 transition" title="Acceso al Panel de Administración">
+            Acceso Admin
+          </button>
+        </div>
+      </div>
+
+      <!-- 3. MENÚ DE NAVEGACIÓN Y CATEGORÍAS -->
+      <nav class="bg-white border-t border-slate-100 px-4 sm:px-8 py-2">
+        <div class="max-w-7xl mx-auto flex items-center justify-between gap-4 text-xs font-semibold text-slate-700">
+          <div class="flex items-center gap-3 overflow-x-auto whitespace-nowrap">
+            <!-- BOTÓN ROJO DE TODAS LAS CATEGORÍAS -->
+            <button onclick="switchView('catalog')" class="flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-accent-600 hover:bg-accent-700 text-white font-bold transition">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/></svg>
+              <span>Todas las categorías ⌵</span>
+            </button>
+            <button onclick="switchView('catalog')" class="hover:text-jalmex-700 px-2 py-1">Botellas ⌵</button>
+            <button onclick="switchView('catalog')" class="hover:text-jalmex-700 px-2 py-1">Tapas ⌵</button>
+            <button onclick="switchView('catalog')" class="hover:text-jalmex-700 px-2 py-1">Bombas ⌵</button>
+            <button onclick="switchView('catalog')" class="hover:text-jalmex-700 px-2 py-1">Tarros ⌵</button>
+            <button onclick="switchView('catalog')" class="hover:text-jalmex-700 px-2 py-1">Pistolas ⌵</button>
+            <button onclick="switchView('catalog')" class="hover:text-jalmex-700 px-2 py-1">Goteros</button>
+            <button onclick="switchView('catalog')" class="hover:text-jalmex-700 px-2 py-1">Pastilleros</button>
+            <button onclick="switchView('catalog')" class="hover:text-jalmex-700 px-2 py-1">Más ⌵</button>
+          </div>
+          <div class="hidden md:flex items-center gap-4 text-slate-600">
+            <button onclick="alert('Sección institucional: Trayectoria de Plásticos JalMex.')" class="hover:text-jalmex-700">Nosotros</button>
+            <button onclick="alert('Planta Guadalajara: (33) 3812-3456 • Ventas WhatsApp')" class="hover:text-jalmex-700">Contacto</button>
+          </div>
+        </div>
+      </nav>
+    </header>
+  </div>
+
+  <!-- ========================================== -->
+  <!-- VISTA 1: PORTADA PRINCIPAL (HOME)         -->
+  <!-- ========================================== -->
+  <main id="view-home" class="flex-1">
+    <!-- 4. HERO BANNER PRINCIPAL (IDÉNTICO A REFERENCIA) -->
+    <section class="max-w-7xl mx-auto px-4 sm:px-8 py-6">
+      <div class="bg-white rounded-3xl border border-slate-200 shadow-sm p-8 sm:p-12 relative overflow-hidden grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+        <!-- CURVA ROJA DECORATIVA EN ESQUINA INFERIOR DERECHA -->
+        <div class="absolute -bottom-16 -right-16 w-48 h-48 rounded-full bg-accent-600 opacity-90 pointer-events-none hidden lg:block"></div>
+
+        <!-- CONTENIDO TEXTUAL -->
+        <div class="lg:col-span-7 space-y-6 relative z-10">
+          <h1 class="text-3xl sm:text-5xl font-black text-slate-900 tracking-tight leading-tight">
+            Envases plásticos para la vida diaria
+          </h1>
+          <p class="text-sm sm:text-base text-slate-600 max-w-lg leading-relaxed">
+            Soluciones de empaque para las industrias farmacéutica, cosmética, alimentaria, de limpieza y más.
+          </p>
+          <div class="flex flex-wrap items-center gap-3 pt-2">
+            <!-- BOTÓN ROJO DE CONSULTA DIRECTA (SUSTITUYE COMPRAR AHORA) -->
+            <button onclick="openWhatsAppModal('Envases Industriales y Comerciales', 'BANNER-HERO')" 
+                    class="px-6 py-3 rounded-xl bg-accent-600 hover:bg-accent-700 text-white font-bold text-sm shadow-md transition flex items-center gap-2">
+              <svg class="w-4 h-4 text-white" fill="currentColor" viewBox="0 0 24 24"><path d="M.057 24l1.687-6.163c-1.041-1.804-1.588-3.849-1.587-5.946.003-6.556 5.338-11.891 11.893-11.891 3.181.001 6.167 1.24 8.413 3.488 2.245 2.248 3.481 5.236 3.48 8.414-.003 6.557-5.338 11.892-11.893 11.892-1.99-.001-3.951-.5-5.688-1.448l-6.305 1.654zm6.597-3.807c1.676.995 3.276 1.591 5.392 1.592 5.448 0 9.886-4.434 9.889-9.885.002-5.462-4.415-9.89-9.881-9.892-5.452 0-9.887 4.434-9.889 9.884-.001 2.225.651 3.891 1.746 5.634l-.999 3.648 3.742-.981z"/></svg>
+              <span>Consultar por WhatsApp</span>
+            </button>
+            <!-- BOTÓN VERDE COTIZAR -->
+            <button onclick="switchView('catalog')" 
+                    class="px-6 py-3 rounded-xl border-2 border-jalmex-700 text-jalmex-700 hover:bg-jalmex-50 font-bold text-sm transition flex items-center gap-2">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+              <span>Solicitar cotización</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- BODEGÓN FOTOGRÁFICO DE ENVASES (REPRESENTACIÓN VISUAL NÍTIDA) -->
+        <div class="lg:col-span-5 relative flex items-center justify-center p-4">
+          <div class="w-full h-64 bg-slate-50 rounded-2xl border border-slate-200 flex items-center justify-around px-4 shadow-inner relative overflow-hidden">
+            <!-- 1. Botella PET cristal -->
+            <div class="w-10 h-28 bg-sky-100 border border-sky-300 rounded-lg flex items-center justify-center shadow-sm">
+              <span class="text-[9px] font-bold text-sky-800">PET</span>
+            </div>
+            <!-- 2. Tarro verde esmeralda con tapa blanca -->
+            <div class="w-14 h-24 bg-emerald-600 rounded-lg border-2 border-emerald-700 flex flex-col items-center justify-between shadow-md">
+              <div class="w-12 h-4 bg-white rounded-t border-b border-slate-300"></div>
+              <span class="text-[9px] font-bold text-white mb-2">JAL</span>
+            </div>
+            <!-- 3. Botella locionera blanca con bomba -->
+            <div class="w-12 h-32 bg-white border border-slate-300 rounded-lg flex flex-col items-center justify-between shadow-sm">
+              <div class="w-6 h-5 bg-slate-200 rounded-t -mt-3 border"></div>
+              <span class="text-[9px] text-slate-500 mb-2">PEAD</span>
+            </div>
+            <!-- 4. Frasco rojo -->
+            <div class="w-8 h-20 bg-accent-600 rounded border border-red-700 shadow-sm"></div>
+            <!-- 5. Gotero ámbar con pipeta -->
+            <div class="w-9 h-22 bg-amber-700 rounded-md flex flex-col items-center justify-between shadow-md">
+              <div class="w-4 h-5 bg-black rounded-full -mt-2"></div>
+              <span class="text-[8px] text-amber-200 mb-1">30ml</span>
+            </div>
+            <!-- 6. Tarro cosmético plano -->
+            <div class="w-12 h-14 bg-white border border-slate-300 rounded-md shadow-sm"></div>
+            <!-- 7. Pistola atomizadora azul -->
+            <div class="w-11 h-36 bg-blue-500 rounded-lg flex flex-col items-center shadow-md">
+              <div class="w-12 h-7 bg-white rounded-t-sm border -mt-4"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- PUNTOS DE CARRUSEL (1 ROJO ACTIVO, 3 GRISES) -->
+      <div class="flex items-center justify-center gap-2 mt-4">
+        <span class="w-2.5 h-2.5 rounded-full bg-accent-600"></span>
+        <span class="w-2.5 h-2.5 rounded-full bg-slate-300"></span>
+        <span class="w-2.5 h-2.5 rounded-full bg-slate-300"></span>
+        <span class="w-2.5 h-2.5 rounded-full bg-slate-300"></span>
+      </div>
+    </section>
+
+    <!-- 5. PASTILLAS DE CATEGORÍAS (10 PASTILLAS EXACTAS DE REFERENCIA) -->
+    <section class="max-w-7xl mx-auto px-4 sm:px-8 py-6">
+      <div class="flex items-center gap-3 overflow-x-auto pb-2 scrollbar-none">
+        <!-- 1. Botellas (Activa) -->
+        <div onclick="switchView('catalog')" class="flex-shrink-0 w-28 bg-jalmex-100 border-2 border-jalmex-700 rounded-2xl p-3 text-center cursor-pointer shadow-sm">
+          <div class="h-10 flex items-center justify-center mb-1 text-jalmex-700 font-black text-lg">🍾</div>
+          <span class="font-bold text-xs text-jalmex-700 block">Botellas</span>
+        </div>
+        <!-- 2. Tapas -->
+        <div onclick="switchView('catalog')" class="flex-shrink-0 w-28 bg-white border border-slate-200 hover:border-jalmex-700 rounded-2xl p-3 text-center cursor-pointer transition">
+          <div class="h-10 flex items-center justify-center mb-1 text-slate-500 text-lg">⚪</div>
+          <span class="font-semibold text-xs text-slate-700 block">Tapas</span>
+        </div>
+        <!-- 3. Bombas -->
+        <div onclick="switchView('catalog')" class="flex-shrink-0 w-28 bg-white border border-slate-200 hover:border-jalmex-700 rounded-2xl p-3 text-center cursor-pointer transition">
+          <div class="h-10 flex items-center justify-center mb-1 text-slate-500 text-lg">🧴</div>
+          <span class="font-semibold text-xs text-slate-700 block">Bombas</span>
+        </div>
+        <!-- 4. Tarros cosméticos -->
+        <div onclick="switchView('catalog')" class="flex-shrink-0 w-28 bg-white border border-slate-200 hover:border-jalmex-700 rounded-2xl p-3 text-center cursor-pointer transition">
+          <div class="h-10 flex items-center justify-center mb-1 text-slate-500 text-lg">🍶</div>
+          <span class="font-semibold text-xs text-slate-700 block">Tarros</span>
+        </div>
+        <!-- 5. Pistolas atomizadoras -->
+        <div onclick="switchView('catalog')" class="flex-shrink-0 w-28 bg-white border border-slate-200 hover:border-jalmex-700 rounded-2xl p-3 text-center cursor-pointer transition">
+          <div class="h-10 flex items-center justify-center mb-1 text-slate-500 text-lg">🔫</div>
+          <span class="font-semibold text-xs text-slate-700 block">Pistolas</span>
+        </div>
+        <!-- 6. Airless -->
+        <div onclick="switchView('catalog')" class="flex-shrink-0 w-28 bg-white border border-slate-200 hover:border-jalmex-700 rounded-2xl p-3 text-center cursor-pointer transition">
+          <div class="h-10 flex items-center justify-center mb-1 text-slate-500 text-lg">🧪</div>
+          <span class="font-semibold text-xs text-slate-700 block">Airless</span>
+        </div>
+        <!-- 7. Pastilleros -->
+        <div onclick="switchView('catalog')" class="flex-shrink-0 w-28 bg-white border border-slate-200 hover:border-jalmex-700 rounded-2xl p-3 text-center cursor-pointer transition">
+          <div class="h-10 flex items-center justify-center mb-1 text-slate-500 text-lg">💊</div>
+          <span class="font-semibold text-xs text-slate-700 block">Pastilleros</span>
+        </div>
+        <!-- 8. Goteros -->
+        <div onclick="switchView('catalog')" class="flex-shrink-0 w-28 bg-white border border-slate-200 hover:border-jalmex-700 rounded-2xl p-3 text-center cursor-pointer transition">
+          <div class="h-10 flex items-center justify-center mb-1 text-slate-500 text-lg">💧</div>
+          <span class="font-semibold text-xs text-slate-700 block">Goteros</span>
+        </div>
+        <!-- 9. Vitroleros -->
+        <div onclick="switchView('catalog')" class="flex-shrink-0 w-28 bg-white border border-slate-200 hover:border-jalmex-700 rounded-2xl p-3 text-center cursor-pointer transition">
+          <div class="h-10 flex items-center justify-center mb-1 text-slate-500 text-lg">🏺</div>
+          <span class="font-semibold text-xs text-slate-700 block">Vitroleros</span>
+        </div>
+        <!-- 10. Bolsas -->
+        <div onclick="switchView('catalog')" class="flex-shrink-0 w-28 bg-white border border-slate-200 hover:border-jalmex-700 rounded-2xl p-3 text-center cursor-pointer transition">
+          <div class="h-10 flex items-center justify-center mb-1 text-slate-500 text-lg">🛍️</div>
+          <span class="font-semibold text-xs text-slate-700 block">Bolsas</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- 6. BENEFICIOS COMERCIALES (4 COLUMNAS CON ICONOS VERDES) -->
+    <section class="max-w-7xl mx-auto px-4 sm:px-8 py-6">
+      <div class="bg-white rounded-2xl border border-slate-200 p-6 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-xl bg-jalmex-100 text-jalmex-700 flex items-center justify-center flex-shrink-0">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4M7.835 4.697a3.42 3.42 0 001.946-.806 3.42 3.42 0 014.438 0 3.42 3.42 0 001.946.806 3.42 3.42 0 013.138 3.138 3.42 3.42 0 00.806 1.946 3.42 3.42 0 010 4.438 3.42 3.42 0 00-.806 1.946 3.42 3.42 0 01-3.138 3.138 3.42 3.42 0 00-1.946.806 3.42 3.42 0 01-4.438 0 3.42 3.42 0 00-1.946-.806 3.42 3.42 0 01-3.138-3.138 3.42 3.42 0 00-.806-1.946 3.42 3.42 0 010-4.438 3.42 3.42 0 00.806-1.946 3.42 3.42 0 013.138-3.138z"/></svg>
+          </div>
+          <div>
+            <h4 class="font-bold text-xs text-slate-900">Amplio catálogo</h4>
+            <p class="text-[11px] text-slate-500">Más de 1,000 productos</p>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-xl bg-jalmex-100 text-jalmex-700 flex items-center justify-center flex-shrink-0">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"/></svg>
+          </div>
+          <div>
+            <h4 class="font-bold text-xs text-slate-900">Disponibilidad y surtido</h4>
+            <p class="text-[11px] text-slate-500">Para pequeños y grandes volúmenes</p>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-xl bg-jalmex-100 text-jalmex-700 flex items-center justify-center flex-shrink-0">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16V6a1 1 0 00-1-1H4a1 1 0 00-1 1v10a1 1 0 001 1h1m8-1a1 1 0 01-1 1H9m4-1V8a1 1 0 011-1h2.586a1 1 0 01.707.293l3.414 3.414a1 1 0 01.293.707V16a1 1 0 01-1 1h-1m-6-1a1 1 0 001 1h1M5 17a2 2 0 104 0m-4 0a2 2 0 114 0m6 0a2 2 0 104 0m-4 0a2 2 0 114 0"/></svg>
+          </div>
+          <div>
+            <h4 class="font-bold text-xs text-slate-900">Envíos nacionales</h4>
+            <p class="text-[11px] text-slate-500">Llegamos a todo México</p>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-xl bg-jalmex-100 text-jalmex-700 flex items-center justify-center flex-shrink-0">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M18.364 5.636l-3.536 3.536m0 5.656l3.536 3.536M9.172 9.172L5.636 5.636m3.536 9.192l-3.536 3.536M21 12a9 9 0 11-18 0 9 9 0 0118 0zm-5 0a4 4 0 11-8 0 4 4 0 018 0z"/></svg>
+          </div>
+          <div>
+            <h4 class="font-bold text-xs text-slate-900">Asesoría especializada</h4>
+            <p class="text-[11px] text-slate-500">Te ayudamos a elegir el envase ideal</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 7. SECCIÓN "PRODUCTOS DESTACADOS" (6 COLUMNAS DESKTOP IDÉNTICAS A IMAGEN) -->
+    <section class="max-w-7xl mx-auto px-4 sm:px-8 py-8">
+      <div class="flex items-center justify-between mb-6">
+        <h2 class="text-xl sm:text-2xl font-bold text-slate-900">Productos destacados</h2>
+        <button onclick="switchView('catalog')" class="text-xs font-bold text-jalmex-700 hover:text-jalmex-800 flex items-center gap-1">
+          <span>Ver todo el catálogo</span>
+          <span>→</span>
+        </button>
+      </div>
+
+      <!-- GRID DE 6 PRODUCTOS OFICIALES -->
+      <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4" id="official-featured-grid">
+        <!-- Renderizado dinámico en JS con los 6 productos de la imagen oficial adaptados -->
+      </div>
+    </section>
+  </main>
+
+  <!-- ========================================== -->
+  <!-- VISTA 2: CATÁLOGO Y FILTROS                -->
+  <!-- ========================================== -->
+  <main id="view-catalog" class="flex-1 hidden max-w-7xl mx-auto px-4 sm:px-8 py-8 w-full">
+    <div class="flex items-center gap-2 text-xs text-slate-500 mb-6">
+      <button onclick="switchView('home')" class="hover:text-jalmex-700">Inicio</button>
+      <span>/</span>
+      <span class="text-slate-900 font-semibold">Catálogo Digital de Envases</span>
+    </div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+      <!-- SIDEBAR DE FILTROS -->
+      <aside class="lg:col-span-3 space-y-6">
+        <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm space-y-5">
+          <div class="flex items-center justify-between pb-3 border-b border-slate-100">
+            <h3 class="font-bold text-sm text-slate-900">Filtrar Catálogo</h3>
+            <button onclick="resetFilters()" class="text-[11px] text-accent-600 font-semibold hover:underline">Restablecer</button>
+          </div>
+
+          <div class="space-y-2">
+            <label class="text-xs font-bold text-slate-700 uppercase">Categoría</label>
+            <div class="space-y-1.5 text-xs text-slate-600">
+              <label class="flex items-center gap-2 cursor-pointer">
+                <input type="radio" name="cat" value="all" checked onchange="applyFilters()" class="text-jalmex-700">
+                <span>Todas</span>
+              </label>
+              <label class="flex items-center gap-2 cursor-pointer">
+                <input type="radio" name="cat" value="botellas" onchange="applyFilters()" class="text-jalmex-700">
+                <span>Botellas PET</span>
+              </label>
+              <label class="flex items-center gap-2 cursor-pointer">
+                <input type="radio" name="cat" value="tarros" onchange="applyFilters()" class="text-jalmex-700">
+                <span>Tarros cosméticos</span>
+              </label>
+              <label class="flex items-center gap-2 cursor-pointer">
+                <input type="radio" name="cat" value="goteros" onchange="applyFilters()" class="text-jalmex-700">
+                <span>Goteros</span>
+              </label>
+              <label class="flex items-center gap-2 cursor-pointer">
+                <input type="radio" name="cat" value="bombas" onchange="applyFilters()" class="text-jalmex-700">
+                <span>Bombas dosificadoras</span>
+              </label>
+              <label class="flex items-center gap-2 cursor-pointer">
+                <input type="radio" name="cat" value="pistolas" onchange="applyFilters()" class="text-jalmex-700">
+                <span>Pistolas atomizadoras</span>
+              </label>
+            </div>
+          </div>
+
+          <div class="p-3 bg-jalmex-50 rounded-xl border border-jalmex-200 text-jalmex-900 text-[11px]">
+            <strong>Sin Precios Públicos:</strong> Haga clic en "Consultar por WhatsApp" en cualquier producto para cotización por volumen.
+          </div>
+        </div>
+      </aside>
+
+      <!-- PRODUCTOS -->
+      <section class="lg:col-span-9 space-y-6">
+        <div class="bg-white p-4 rounded-2xl border border-slate-200 flex items-center justify-between">
+          <span class="text-xs font-bold text-slate-700" id="cat-count">Se muestran 6 modelos oficiales</span>
+          <span class="text-xs text-slate-500">Orden: Destacados</span>
+        </div>
+        <div class="grid grid-cols-2 md:grid-cols-3 gap-4" id="catalog-grid-full"></div>
+      </section>
+    </div>
+  </main>
+
+  <!-- ========================================== -->
+  <!-- VISTA 3: FICHA TÉCNICA DETALLADA          -->
+  <!-- ========================================== -->
+  <main id="view-product" class="flex-1 hidden max-w-7xl mx-auto px-4 sm:px-8 py-8 w-full">
+    <div class="flex items-center gap-2 text-xs text-slate-500 mb-6">
+      <button onclick="switchView('home')" class="hover:text-jalmex-700">Inicio</button>
+      <span>/</span>
+      <button onclick="switchView('catalog')" class="hover:text-jalmex-700">Catálogo</button>
+      <span>/</span>
+      <span class="text-slate-900 font-semibold" id="crumb-detail">Botella PET 120 ml Boca R-38</span>
+    </div>
+
+    <div class="bg-white rounded-3xl border border-slate-200 p-6 sm:p-10 shadow-sm grid grid-cols-1 lg:grid-cols-12 gap-10">
+      <!-- FOTO PRINCIPAL -->
+      <div class="lg:col-span-5 space-y-4">
+        <div class="w-full aspect-square bg-slate-50 rounded-2xl border border-slate-200 flex items-center justify-center p-8">
+          <div class="w-36 h-48 bg-emerald-600 rounded-2xl border-4 border-emerald-700 shadow-xl flex flex-col items-center justify-between p-3">
+            <div class="w-28 h-6 bg-white rounded-t border-b-2 border-slate-300"></div>
+            <span class="text-xs font-black text-white">BOT-120-R38</span>
+            <div class="w-20 h-2 bg-emerald-800 rounded"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- DETALLE -->
+      <div class="lg:col-span-7 space-y-6">
+        <div>
+          <span class="text-xs font-mono font-bold text-slate-500">Cód. BOT-120-R38</span>
+          <h1 class="text-2xl sm:text-3xl font-extrabold text-slate-900 mt-1">Botella PET 120 ml Boca R-38</h1>
+          <p class="text-xs text-slate-600 mt-2">Envase plástico cilíndrico de alta transparencia y resistencia para la industria farmacéutica, suplementos y cosméticos.</p>
+        </div>
+
+        <div class="border border-slate-200 rounded-xl overflow-hidden text-xs">
+          <div class="bg-slate-100 p-2.5 font-bold text-slate-700">Especificaciones Técnicas</div>
+          <div class="divide-y divide-slate-100">
+            <div class="grid grid-cols-2 p-2.5 bg-white"><span class="text-slate-500">Capacidad:</span><span class="font-bold">120 ml</span></div>
+            <div class="grid grid-cols-2 p-2.5 bg-slate-50"><span class="text-slate-500">Boca / Corona:</span><span class="font-bold">R-38</span></div>
+            <div class="grid grid-cols-2 p-2.5 bg-white"><span class="text-slate-500">Material:</span><span class="font-bold">PET Cristal</span></div>
+            <div class="grid grid-cols-2 p-2.5 bg-slate-50"><span class="text-slate-500">Color estándar:</span><span class="font-bold">Verde Esmeralda / Cristal</span></div>
+          </div>
+        </div>
+
+        <!-- BOTÓN WHATSAPP -->
+        <button onclick="openWhatsAppModal('Botella PET 120 ml Boca R-38', 'BOT-120-R38')" 
+                class="w-full py-4 rounded-xl bg-wa hover:bg-wa-dark text-white font-extrabold text-base shadow-lg transition flex items-center justify-center gap-3">
+          <svg class="w-6 h-6" fill="currentColor" viewBox="0 0 24 24"><path d="M.057 24l1.687-6.163c-1.041-1.804-1.588-3.849-1.587-5.946.003-6.556 5.338-11.891 11.893-11.891 3.181.001 6.167 1.24 8.413 3.488 2.245 2.248 3.481 5.236 3.48 8.414-.003 6.557-5.338 11.892-11.893 11.892-1.99-.001-3.951-.5-5.688-1.448l-6.305 1.654zm6.597-3.807c1.676.995 3.276 1.591 5.392 1.592 5.448 0 9.886-4.434 9.889-9.885.002-5.462-4.415-9.89-9.881-9.892-5.452 0-9.887 4.434-9.889 9.884-.001 2.225.651 3.891 1.746 5.634l-.999 3.648 3.742-.981z"/></svg>
+          <span>Consultar por WhatsApp</span>
+        </button>
+      </div>
+    </div>
+  </main>
+
+  <!-- ========================================== -->
+  <!-- VISTA 4: PANEL ADMINISTRATIVO (/ADMIN)    -->
+  <!-- ========================================== -->
+  <main id="view-admin" class="flex-1 hidden bg-slate-900 text-slate-100 min-h-[85vh] p-4 sm:p-8">
+    <div class="max-w-7xl mx-auto space-y-6">
+      <div class="flex items-center justify-between pb-6 border-b border-slate-800">
+        <div>
+          <h1 class="text-xl font-bold text-white">Panel de Administración — Plásticos JalMex</h1>
+          <p class="text-xs text-slate-400">Usuario activo: <span class="text-emerald-400 font-semibold">Superadministrador (Propietario)</span></p>
+        </div>
+        <div class="flex items-center gap-3">
+          <button onclick="switchView('home')" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-semibold text-slate-200 border border-slate-700">
+            👁️ Ver Catálogo Público
+          </button>
+        </div>
+      </div>
+
+      <!-- TABS DEL BACKOFFICE -->
+      <div class="flex items-center gap-2 border-b border-slate-800 pb-2 text-xs overflow-x-auto">
+        <button class="px-3 py-1.5 rounded-lg bg-jalmex-700 text-white font-bold">1. Dashboard</button>
+        <button class="px-3 py-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800">2. Productos (CRUD)</button>
+        <button class="px-3 py-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800">3. Categorías</button>
+        <button class="px-3 py-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800">4. Usuarios & Roles</button>
+        <button class="px-3 py-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800">5. Configuración WhatsApp</button>
+        <button class="px-3 py-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800">6. Auditoría</button>
+      </div>
+
+      <!-- MÉTRICAS -->
+      <div class="grid grid-cols-1 sm:grid-cols-4 gap-4">
+        <div class="bg-slate-800 p-4 rounded-xl border border-slate-700">
+          <span class="text-[11px] text-slate-400 uppercase font-bold">Total Productos</span>
+          <div class="text-2xl font-black text-white mt-1">128</div>
+          <span class="text-[10px] text-emerald-400">Sin precios públicos</span>
+        </div>
+        <div class="bg-slate-800 p-4 rounded-xl border border-slate-700">
+          <span class="text-[11px] text-slate-400 uppercase font-bold">Categorías Activas</span>
+          <div class="text-2xl font-black text-white mt-1">10</div>
+          <span class="text-[10px] text-slate-400">En pastillas de portada</span>
+        </div>
+        <div class="bg-slate-800 p-4 rounded-xl border border-slate-700">
+          <span class="text-[11px] text-slate-400 uppercase font-bold">Usuarios Administradores</span>
+          <div class="text-2xl font-black text-white mt-1">3</div>
+          <span class="text-[10px] text-amber-400">1 Superadmin protegido</span>
+        </div>
+        <div class="bg-slate-800 p-4 rounded-xl border border-slate-700">
+          <span class="text-[11px] text-slate-400 uppercase font-bold">WhatsApp Ventas</span>
+          <div class="text-base font-bold text-wa mt-2">+52 33 1234 5678</div>
+          <span class="text-[10px] text-slate-400">Canal receptor</span>
+        </div>
+      </div>
+
+      <!-- TABLA DE PRODUCTOS ADAPTADOS -->
+      <div class="bg-slate-800 rounded-xl border border-slate-700 overflow-hidden text-xs">
+        <div class="p-4 border-b border-slate-700 flex items-center justify-between">
+          <span class="font-bold text-white">Productos Destacados en Portada (Catálogo Oficial)</span>
+          <button class="px-3 py-1 bg-jalmex-700 text-white rounded-lg text-xs font-bold">+ Nuevo Envase</button>
+        </div>
+        <table class="w-full text-left text-slate-300">
+          <thead class="bg-slate-900/50 text-[10px] uppercase text-slate-400 font-bold">
+            <tr>
+              <th class="p-3">Código</th>
+              <th class="p-3">Nombre</th>
+              <th class="p-3">Boca / Rosca</th>
+              <th class="p-3">Destacado</th>
+              <th class="p-3 text-right">Acciones</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-slate-700">
+            <tr><td class="p-3 font-mono text-emerald-400">BOT-120-R38</td><td class="p-3 text-white font-bold">Botella PET 120 ml</td><td class="p-3">Boca R-38</td><td class="p-3 text-emerald-400">★ Sí</td><td class="p-3 text-right text-blue-400">Editar</td></tr>
+            <tr><td class="p-3 font-mono text-emerald-400">BOT-250-R28</td><td class="p-3 text-white font-bold">Botella PET 250 ml</td><td class="p-3">Boca R-28</td><td class="p-3 text-emerald-400">★ Sí</td><td class="p-3 text-right text-blue-400">Editar</td></tr>
+            <tr><td class="p-3 font-mono text-emerald-400">TAR-060-R70</td><td class="p-3 text-white font-bold">Tarro cosmético 60 g</td><td class="p-3">Boca R-70</td><td class="p-3 text-emerald-400">★ Sí</td><td class="p-3 text-right text-blue-400">Editar</td></tr>
+            <tr><td class="p-3 font-mono text-emerald-400">GOT-030-R18</td><td class="p-3 text-white font-bold">Gotero ámbar 30 ml</td><td class="p-3">Boca R-18</td><td class="p-3 text-emerald-400">★ Sí</td><td class="p-3 text-right text-blue-400">Editar</td></tr>
+            <tr><td class="p-3 font-mono text-emerald-400">BOM-28410</td><td class="p-3 text-white font-bold">Bomba dosificadora</td><td class="p-3">Corona 28/410</td><td class="p-3 text-emerald-400">★ Sí</td><td class="p-3 text-right text-blue-400">Editar</td></tr>
+            <tr><td class="p-3 font-mono text-emerald-400">PIS-28410</td><td class="p-3 text-white font-bold">Pistola atomizadora</td><td class="p-3">Corona 28/410</td><td class="p-3 text-emerald-400">★ Sí</td><td class="p-3 text-right text-blue-400">Editar</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </main>
+
+  <!-- ========================================== -->
+  <!-- MODAL DE WHATSAPP CON MENSAJE AUTOMÁTICO   -->
+  <!-- ========================================== -->
+  <div id="wa-modal" class="fixed inset-0 bg-black/60 backdrop-blur-sm z-50 flex items-center justify-center p-4 hidden">
+    <div class="bg-white rounded-3xl max-w-md w-full p-6 space-y-4 shadow-2xl relative">
+      <button onclick="closeWhatsAppModal()" class="absolute top-4 right-4 text-slate-400 hover:text-slate-600">✕</button>
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-wa text-white flex items-center justify-center font-bold">WA</div>
+        <div>
+          <h3 class="font-bold text-sm text-slate-900">Cotización por WhatsApp</h3>
+          <p class="text-[11px] text-slate-500">Asesor de Ventas Plásticos JalMex</p>
+        </div>
+      </div>
+      <div class="bg-slate-50 p-3 rounded-xl border border-slate-200 text-xs">
+        <span class="text-slate-400 font-bold block text-[10px]">PRODUCTO SELECCIONADO:</span>
+        <div class="font-bold text-slate-800" id="wa-modal-name">Botella PET 120 ml</div>
+        <div class="font-mono text-jalmex-700 text-[11px]" id="wa-modal-code">Cód. BOT-120-R38</div>
+      </div>
+      <div>
+        <label class="text-[11px] font-bold text-slate-600 block mb-1">Mensaje parametrizado que se enviará:</label>
+        <textarea id="wa-modal-msg" rows="3" class="w-full text-xs p-2.5 rounded-lg border border-slate-300 bg-slate-50 font-mono" readonly></textarea>
+      </div>
+      <div class="flex items-center gap-2 pt-2">
+        <button onclick="closeWhatsAppModal()" class="flex-1 py-2.5 rounded-lg border border-slate-300 text-xs font-bold text-slate-600">Cancelar</button>
+        <button onclick="launchWA()" class="flex-1 py-2.5 rounded-lg bg-wa hover:bg-wa-dark text-white text-xs font-bold shadow">Abrir WhatsApp</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- FOOTER PÚBLICO -->
+  <footer id="public-footer" class="bg-slate-900 text-slate-400 text-xs py-8 px-4 sm:px-8 border-t border-slate-800 mt-auto">
+    <div class="max-w-7xl mx-auto flex flex-wrap justify-between items-center gap-4">
+      <div class="flex items-center gap-2">
+        <span class="font-heading font-black text-white text-base">Plásticos<span class="text-accent-600">JalMex</span></span>
+        <span class="text-slate-500 text-[11px]">| Catálogo Digital Oficial</span>
+      </div>
+      <div class="text-[11px] text-slate-500">
+        © 2026 Plásticos JalMex. Prototipo de Arquitectura Fase 1.
+      </div>
+    </div>
+  </footer>
+
+  <!-- SCRIPT -->
+  <script>
+    // Los 6 productos EXACTOS de la imagen de referencia oficial
+    const officialProducts = [
+      {
+        code: "BOT-120-R38",
+        name: "Botella PET 120 ml Boca R-38",
+        boca: "Boca R-38",
+        cat: "botellas",
+        icon: "🍾",
+        color: "bg-emerald-600",
+        labelColor: "text-white"
+      },
+      {
+        code: "BOT-250-R28",
+        name: "Botella PET 250 ml Boca R-28",
+        boca: "Boca R-28",
+        cat: "botellas",
+        icon: "🧴",
+        color: "bg-sky-100 border border-sky-300",
+        labelColor: "text-sky-900"
+      },
+      {
+        code: "TAR-060-R70",
+        name: "Tarro cosmético 60 g Boca R-70",
+        boca: "Boca R-70",
+        cat: "tarros",
+        icon: "🍶",
+        color: "bg-slate-100 border border-slate-300",
+        labelColor: "text-slate-800"
+      },
+      {
+        code: "GOT-030-R18",
+        name: "Gotero ámbar 30 ml Boca R-18",
+        boca: "Boca R-18",
+        cat: "goteros",
+        icon: "💧",
+        color: "bg-amber-800",
+        labelColor: "text-amber-100"
+      },
+      {
+        code: "BOM-28410",
+        name: "Bomba dosificadora 28/410",
+        boca: "Corona 28/410",
+        cat: "bombas",
+        icon: "🧴",
+        color: "bg-white border border-slate-300",
+        labelColor: "text-slate-700"
+      },
+      {
+        code: "PIS-28410",
+        name: "Pistola atomizadora 28/410",
+        boca: "Corona 28/410",
+        cat: "pistolas",
+        icon: "🔫",
+        color: "bg-accent-50 border border-accent-100",
+        labelColor: "text-accent-700"
+      }
+    ];
+
+    function renderCard(p) {
+      return `
+        <div class="bg-white rounded-2xl border border-slate-200 hover:border-jalmex-700 hover:shadow-lg transition flex flex-col justify-between p-3 group">
+          <div>
+            <!-- FOTO -->
+            <div class="aspect-square bg-slate-50 rounded-xl mb-3 flex items-center justify-center p-4 relative cursor-pointer" onclick="switchView('product')">
+              <div class="w-16 h-24 ${p.color} rounded-lg flex items-center justify-center shadow-sm">
+                <span class="text-xl">${p.icon}</span>
+              </div>
+            </div>
+            <!-- TÍTULO Y CÓDIGO -->
+            <h3 class="font-bold text-xs text-slate-900 group-hover:text-jalmex-700 transition leading-snug cursor-pointer" onclick="switchView('product')">
+              ${p.name}
+            </h3>
+            <span class="text-[10px] text-slate-500 font-mono block mt-1">Cód. ${p.code}</span>
+          </div>
+
+          <!-- BOTÓN CONSULTAR WHATSAPP (SUSTITUYE AGREGAR AL CARRITO) -->
+          <div class="mt-3 pt-2 border-t border-slate-100 space-y-1.5">
+            <button onclick="openWhatsAppModal('${p.name}', '${p.code}')" 
+                    class="w-full py-2 rounded-xl bg-accent-600 hover:bg-accent-700 text-white font-bold text-[11px] shadow transition flex items-center justify-center gap-1.5">
+              <svg class="w-3.5 h-3.5" fill="currentColor" viewBox="0 0 24 24"><path d="M.057 24l1.687-6.163c-1.041-1.804-1.588-3.849-1.587-5.946.003-6.556 5.338-11.891 11.893-11.891 3.181.001 6.167 1.24 8.413 3.488 2.245 2.248 3.481 5.236 3.48 8.414-.003 6.557-5.338 11.892-11.893 11.892-1.99-.001-3.951-.5-5.688-1.448l-6.305 1.654zm6.597-3.807c1.676.995 3.276 1.591 5.392 1.592 5.448 0 9.886-4.434 9.889-9.885.002-5.462-4.415-9.89-9.881-9.892-5.452 0-9.887 4.434-9.889 9.884-.001 2.225.651 3.891 1.746 5.634l-.999 3.648 3.742-.981z"/></svg>
+              <span>Consultar producto</span>
+            </button>
+            <button onclick="switchView('product')" class="w-full py-1 text-[10px] text-slate-500 hover:text-slate-800 font-medium text-center">
+              Ver Ficha Técnica
+            </button>
+          </div>
+        </div>
+      `;
+    }
+
+    function init() {
+      const featGrid = document.getElementById('official-featured-grid');
+      const catGrid = document.getElementById('catalog-grid-full');
+      if (featGrid) featGrid.innerHTML = officialProducts.map(renderCard).join('');
+      if (catGrid) catGrid.innerHTML = officialProducts.map(renderCard).join('');
+    }
+
+    function switchView(view) {
+      ['home', 'catalog', 'product', 'admin'].forEach(v => {
+        document.getElementById(`view-${v}`).classList.add('hidden');
+        document.getElementById(`btn-view-${v}`).classList.remove('bg-jalmex-700', 'text-white');
+        document.getElementById(`btn-view-${v}`).classList.add('text-slate-300');
+      });
+      document.getElementById(`view-${view}`).classList.remove('hidden');
+      document.getElementById(`btn-view-${view}`).classList.add('bg-jalmex-700', 'text-white');
+      document.getElementById(`btn-view-${view}`).classList.remove('text-slate-300');
+
+      if (view === 'admin') {
+        document.getElementById('public-header-container').classList.add('hidden');
+        document.getElementById('public-footer').classList.add('hidden');
+      } else {
+        document.getElementById('public-header-container').classList.remove('hidden');
+        document.getElementById('public-footer').classList.remove('hidden');
+      }
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function applyFilters() {
+      let sel = 'all';
+      document.getElementsByName('cat').forEach(r => { if(r.checked) sel = r.value; });
+      const filtered = sel === 'all' ? officialProducts : officialProducts.filter(p => p.cat === sel);
+      document.getElementById('catalog-grid-full').innerHTML = filtered.map(renderCard).join('');
+      document.getElementById('cat-count').textContent = `Se muestran ${filtered.length} modelo(s)`;
+    }
+
+    function resetFilters() {
+      document.getElementsByName('cat').forEach(r => { r.checked = (r.value === 'all'); });
+      applyFilters();
+    }
+
+    function openWhatsAppModal(name, code) {
+      document.getElementById('wa-modal-name').textContent = name;
+      document.getElementById('wa-modal-code').textContent = `Cód. ${code}`;
+      document.getElementById('wa-modal-msg').value = `Hola Plásticos JalMex, me interesa cotizar el producto: ${name} (Cód. ${code}). ¿Me podrían compartir precios de mayoreo y mínimos de compra?`;
+      document.getElementById('wa-modal').classList.remove('hidden');
+    }
+
+    function closeWhatsAppModal() {
+      document.getElementById('wa-modal').classList.add('hidden');
+    }
+
+    function launchWA() {
+      const text = encodeURIComponent(document.getElementById('wa-modal-msg').value);
+      window.open(`https://wa.me/523312345678?text=${text}`, '_blank');
+      closeWhatsAppModal();
+    }
+
+    document.addEventListener('DOMContentLoaded', init);
+  </script>
+</body>
+</html>

@@ -1,0 +1,51 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* ==========================================================================
+   Efecto Shimmer Profesional para Skeleton Screens (Plásticos JalMex)
+   Estilo Facebook / Instagram con soporte para prefers-reduced-motion
+   ========================================================================== */
+
+@keyframes jalmex-shimmer {
+    0% {
+        transform: translateX(-100%);
+    }
+    100% {
+        transform: translateX(100%);
+    }
+}
+
+.skeleton-shimmer {
+    position: relative;
+    overflow: hidden;
+    background-color: #E2E8F0; /* slate-200 base */
+}
+
+.skeleton-shimmer::after {
+    position: absolute;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    transform: translateX(-100%);
+    background: linear-gradient(
+        90deg,
+        rgba(255, 255, 255, 0) 0%,
+        rgba(255, 255, 255, 0.5) 50%,
+        rgba(255, 255, 255, 0) 100%
+    );
+    animation: jalmex-shimmer 1.6s infinite ease-in-out;
+    content: '';
+    pointer-events: none;
+}
+
+/* Respeto estricto a las preferencias de reducción de movimiento */
+@media (prefers-reduced-motion: reduce) {
+    .skeleton-shimmer::after {
+        animation: none;
+        background: none;
+        display: none;
+    }
+}
+
