@@ -148,9 +148,10 @@ Una vez completados los pasos anteriores, abre tu navegador web:
 
 #### Credenciales del Superadministrador Preconfigurado:
 - **Correo Electrónico:** `admin@plasticosjalmex.com`
-- **Contraseña:** `Admin123*`
+- **Contraseña Inicial Privada:** `Jalmex@2026#Secure!X9k`
 
-> **Recomendación de seguridad**: Una vez que inicies sesión en el panel por primera vez, ve al módulo de **Usuarios** o a tu perfil y cambia la contraseña por una de tu preferencia personal.
+> **Recomendación de seguridad**: Puedes cambiar esta contraseña en cualquier momento desde el módulo **Usuarios** en el panel o ejecutando por SSH en la carpeta del núcleo:  
+> `php artisan jalmex:superadmin --name="Director" --email="admin@plasticosjalmex.com" --password="TuNuevaPassword"`
 
 ---
 
