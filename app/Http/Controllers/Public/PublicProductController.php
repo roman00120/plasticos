@@ -24,15 +24,18 @@ class PublicProductController extends Controller
             ])
             ->firstOrFail();
 
-        // Productos relacionados de la misma categoría o subcategoría
+        // Productos relacionados de la misma categoría o subcategoría (6 para llenar fila completa)
         $relatedProducts = Product::published()
             ->where('id', '!=', $product->id)
             ->where(function ($q) use ($product) {
-                $q->where('category_id', $product->category_id)
-                  ->orWhere('subcategory_id', $product->subcategory_id);
+                $q->where('category_id', $product->category_id);
+                if ($product->subcategory_id) {
+                    $q->orWhere('subcategory_id', $product->subcategory_id);
+                }
             })
             ->with(['primaryImage', 'category'])
-            ->take(4)
+            ->orderBy('order')
+            ->take(6)
             ->get();
 
         $mainImageUrl = $product->primaryImage 
