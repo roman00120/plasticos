@@ -39,7 +39,7 @@ export default function ProductCard({ product, whatsappNumber, className = '' }:
 
     return (
         <div
-            className={`group bg-white rounded-xl border border-slate-200 p-3 sm:p-3.5 flex flex-col justify-between hover:shadow-md transition-all duration-200 relative ${className}`}
+            className={`group jalmex-card-hover bg-white rounded-xl border border-slate-200 p-3 sm:p-3.5 flex flex-col justify-between relative ${className}`}
         >
             {/* Icono de Favorito Superior Derecho (Fiel a la Referencia Visual) */}
             <button

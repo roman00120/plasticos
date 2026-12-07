@@ -20,10 +20,10 @@ export default function CategoryCard({ category, isActive = false, className = '
     return (
         <Link
             href={`/categorias/${category.slug}`}
-            className={`group flex flex-col items-center justify-between p-2.5 sm:p-3 rounded-xl border transition-all duration-200 text-center select-none ${
+            className={`group jalmex-card-hover flex flex-col items-center justify-between p-2.5 sm:p-3 rounded-xl border text-center select-none ${
                 isActive
                     ? 'bg-[#EAF7EE] border-[#A3D9B5] text-[#0D7A3E] shadow-xs'
-                    : 'bg-white border-slate-200 hover:border-slate-300 hover:shadow-sm text-slate-800'
+                    : 'bg-white border-slate-200 text-slate-800'
             } ${className}`}
         >
             {/* Contenedor de Fotografía de Categoría */}
