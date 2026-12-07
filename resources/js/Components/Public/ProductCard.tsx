@@ -16,9 +16,9 @@ export default function ProductCard({ product, whatsappNumber, className = '' }:
     const { addItem, isInCart, getItemQuantity } = useQuoteCart();
     const [addedFeedback, setAddedFeedback] = useState(false);
 
-    // Priorizar la imagen real almacenada en /storage/ para evitar 404s innecesarios
+    // Priorizar la imagen real almacenada en /storage/ con parámetro de versión para invalidar caché CDN
     const primaryStorageUrl = product.primary_image
-        ? `/storage/${product.primary_image.image_path}`
+        ? `/storage/${product.primary_image.image_path}?v=20261207`
         : null;
     const legacyImageUrl = `/images/products/${product.sku}.jpg`;
     const imageUrl = primaryStorageUrl || legacyImageUrl;

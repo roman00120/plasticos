@@ -13,7 +13,7 @@ export default function ProductGallery({ images = [], productName, className = '
     const [selectedIndex, setSelectedIndex] = useState<number>(0);
 
     const activeImage = images.length > 0 ? images[selectedIndex] : null;
-    const activeUrl = activeImage ? `/storage/${activeImage.image_path}` : null;
+    const activeUrl = activeImage ? `/storage/${activeImage.image_path}?v=20261207` : null;
 
     return (
         <div className={`flex flex-col gap-4 ${className}`}>
@@ -46,7 +46,7 @@ export default function ProductGallery({ images = [], productName, className = '
                 <div className="flex items-center gap-3 overflow-x-auto pb-2 scrollbar-thin">
                     {images.map((img, idx) => {
                         const isSelected = idx === selectedIndex;
-                        const thumbUrl = `/storage/${img.image_path}`;
+                        const thumbUrl = `/storage/${img.image_path}?v=20261207`;
                         return (
                             <button
                                 key={img.id || idx}

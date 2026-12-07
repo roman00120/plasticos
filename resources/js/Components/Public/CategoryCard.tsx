@@ -11,8 +11,8 @@ interface CategoryCardProps {
 }
 
 export default function CategoryCard({ category, isActive = false, className = '' }: CategoryCardProps) {
-    // Priorizar la imagen oficial almacenada en /storage/categories/ y fallback a /images/categories/
-    const storageUrl = category.image_path ? `/storage/${category.image_path}` : null;
+    // Priorizar la imagen oficial almacenada en /storage/categories/ con parámetro de versión
+    const storageUrl = category.image_path ? `/storage/${category.image_path}?v=20261207` : null;
     const legacyUrl = `/images/categories/${category.slug}.jpg`;
     const imageUrl = storageUrl || legacyUrl;
     const fallbackUrl = storageUrl ? legacyUrl : undefined;
