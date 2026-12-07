@@ -23,16 +23,18 @@ interface HomeProps {
 export default function Home({ categories, featuredProducts, seo }: HomeProps) {
     const { company_settings } = usePage<PageProps>().props;
     const isNavigating = useInertiaLoading();
+    const [showAllCategories, setShowAllCategories] = React.useState(false);
 
-    // Asegurar que las 10 categorías principales del mockup se muestren en orden
-    const displayCategories = categories.slice(0, 10);
+    // Mostrar las 10 categorías principales del mockup, con opción a expandir las 20 familias completas
+    const displayCategories = showAllCategories ? categories : categories.slice(0, 10);
+    const extraCount = Math.max(0, categories.length - 10);
 
     return (
         <PublicLayout seo={seo} categories={categories}>
             {/* 1. Banner Principal Hero (Fotografía Real y Botones Fieles) */}
             <HeroBanner whatsappNumber={company_settings.whatsapp_number} />
 
-            {/* 2. Tira de 10 Categorías (Exacto como en el Mockup Oficial) */}
+            {/* 2. Tira de Categorías (10 principales según Mockup Oficial + expansión opcional) */}
             <section className="py-6 sm:py-8 bg-white">
                 <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
                     <div className="grid grid-cols-2 sm:grid-cols-5 lg:grid-cols-10 gap-2 sm:gap-2.5">
@@ -44,6 +46,21 @@ export default function Home({ categories, featuredProducts, seo }: HomeProps) {
                             />
                         ))}
                     </div>
+                    {extraCount > 0 && (
+                        <div className="mt-4 flex justify-center">
+                            <button
+                                type="button"
+                                onClick={() => setShowAllCategories(!showAllCategories)}
+                                className="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full text-xs font-bold text-[#0D7A3E] bg-emerald-50 hover:bg-emerald-100 border border-emerald-200/80 transition-colors"
+                            >
+                                <span>
+                                    {showAllCategories
+                                        ? 'Mostrar menos familias'
+                                        : `Ver las ${categories.length} familias de envases (+${extraCount} más)`}
+                                </span>
+                            </button>
+                        </div>
+                    )}
                 </div>
             </section>
 

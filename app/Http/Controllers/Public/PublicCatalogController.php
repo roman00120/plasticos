@@ -59,7 +59,7 @@ class PublicCatalogController extends Controller
             default => $query->orderBy('order', 'asc')->latest(),
         };
 
-        $products = $query->paginate(12)->withQueryString();
+        $products = $query->paginate(24)->withQueryString();
 
         // Categorías con subcategorías para el sidebar de filtros
         $categories = Category::active()

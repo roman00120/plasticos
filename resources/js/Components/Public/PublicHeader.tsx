@@ -20,11 +20,24 @@ interface PublicHeaderProps {
 }
 
 export default function PublicHeader({ categories = [] }: PublicHeaderProps) {
-    const { company_settings } = usePage<PageProps>().props;
+    const { company_settings, nav_categories = [] } = usePage<PageProps>().props;
     const [searchQuery, setSearchQuery] = useState('');
     const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
     const [categoriesDropdownOpen, setCategoriesDropdownOpen] = useState(false);
+    const [moreDropdownOpen, setMoreDropdownOpen] = useState(false);
     const { totalItems } = useQuoteCart();
+
+    const effectiveCategories = categories.length > 0 ? categories : nav_categories;
+    const primarySlugs = new Set([
+        'botellas',
+        'tapas',
+        'bombas',
+        'tarros-cosmeticos',
+        'pistolas-atomizadoras',
+        'goteros',
+        'pastilleros',
+    ]);
+    const extraNavCategories = effectiveCategories.filter((cat) => !primarySlugs.has(cat.slug));
 
     const whatsappUrl = generateWhatsAppUrl(
         company_settings.whatsapp_number,
@@ -37,10 +50,6 @@ export default function PublicHeader({ categories = [] }: PublicHeaderProps) {
             window.location.href = `/catalogo?search=${encodeURIComponent(searchQuery.trim())}`;
         }
     };
-
-    // Primeras 8 categorías para la barra horizontal
-    const primaryNavCategories = categories.slice(0, 8);
-    const moreNavCategories = categories.slice(8);
 
     return (
         <header className="w-full bg-white border-b border-slate-200 sticky top-0 z-40 shadow-xs">
@@ -229,11 +238,11 @@ export default function PublicHeader({ categories = [] }: PublicHeaderProps) {
                                 {/* Menú Desplegable */}
                                 {categoriesDropdownOpen && (
                                     <div
-                                        className="absolute top-full left-0 w-64 bg-white rounded-b-xl shadow-xl border border-slate-200 py-2 z-50 divide-y divide-slate-100"
+                                        className="absolute top-full left-0 w-72 bg-white rounded-b-xl shadow-xl border border-slate-200 py-2 z-50 divide-y divide-slate-100"
                                         onMouseLeave={() => setCategoriesDropdownOpen(false)}
                                     >
-                                        <div className="py-1">
-                                            {categories.map((cat) => (
+                                        <div className="py-1 max-h-[65vh] overflow-y-auto">
+                                            {effectiveCategories.map((cat) => (
                                                 <Link
                                                     key={cat.id}
                                                     href={`/categorias/${cat.slug}`}
@@ -313,13 +322,45 @@ export default function PublicHeader({ categories = [] }: PublicHeaderProps) {
                                 Pastilleros
                             </Link>
 
-                            <Link
-                                href="/catalogo"
-                                className="flex items-center gap-1 px-2 py-2 text-slate-800 hover:text-[#0D7A3E] rounded transition-colors"
-                            >
-                                <span>Más</span>
-                                <ChevronDown className="w-3 h-3 text-slate-400" />
-                            </Link>
+                            <div className="relative">
+                                <button
+                                    type="button"
+                                    onClick={() => setMoreDropdownOpen(!moreDropdownOpen)}
+                                    className="flex items-center gap-1 px-2 py-2 text-slate-800 hover:text-[#0D7A3E] rounded transition-colors"
+                                >
+                                    <span>Más</span>
+                                    <ChevronDown className="w-3 h-3 text-slate-400" />
+                                </button>
+                                {moreDropdownOpen && extraNavCategories.length > 0 && (
+                                    <div
+                                        className="absolute top-full left-0 w-60 bg-white rounded-xl shadow-xl border border-slate-200 py-2 z-50 divide-y divide-slate-100"
+                                        onMouseLeave={() => setMoreDropdownOpen(false)}
+                                    >
+                                        <div className="py-1 max-h-80 overflow-y-auto">
+                                            {extraNavCategories.map((cat) => (
+                                                <Link
+                                                    key={cat.id}
+                                                    href={`/categorias/${cat.slug}`}
+                                                    onClick={() => setMoreDropdownOpen(false)}
+                                                    className="flex items-center justify-between px-4 py-2 text-slate-700 hover:bg-emerald-50 hover:text-[#0D7A3E] transition-colors"
+                                                >
+                                                    <span>{cat.name}</span>
+                                                    <ChevronDown className="w-3 h-3 -rotate-90 text-slate-400" />
+                                                </Link>
+                                            ))}
+                                        </div>
+                                        <div className="p-2">
+                                            <Link
+                                                href="/catalogo"
+                                                onClick={() => setMoreDropdownOpen(false)}
+                                                className="block text-center py-1.5 text-xs font-bold text-[#0D7A3E] hover:underline"
+                                            >
+                                                Ver todo el catálogo →
+                                            </Link>
+                                        </div>
+                                    </div>
+                                )}
+                            </div>
                         </div>
 
                         {/* Enlaces Nosotros y Contacto en el extremo derecho */}
@@ -347,13 +388,13 @@ export default function PublicHeader({ categories = [] }: PublicHeaderProps) {
                     <div className="font-bold text-xs uppercase tracking-wider text-slate-400 mb-2">
                         Categorías Principales
                     </div>
-                    <div className="grid grid-cols-2 gap-2">
-                        {categories.map((cat) => (
+                    <div className="grid grid-cols-2 gap-2 max-h-60 overflow-y-auto pr-1">
+                        {effectiveCategories.map((cat) => (
                             <Link
                                 key={cat.id}
                                 href={`/categorias/${cat.slug}`}
                                 onClick={() => setMobileMenuOpen(false)}
-                                className="p-2 rounded-lg bg-slate-50 text-xs font-semibold text-slate-700 hover:bg-emerald-50 hover:text-jalmex-700 transition-colors"
+                                className="p-2 rounded-lg bg-slate-50 text-xs font-semibold text-slate-700 hover:bg-emerald-50 hover:text-jalmex-700 transition-colors truncate"
                             >
                                 {cat.name}
                             </Link>

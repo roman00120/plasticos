@@ -16,8 +16,13 @@ export default function ProductCard({ product, whatsappNumber, className = '' }:
     const { addItem, isInCart, getItemQuantity } = useQuoteCart();
     const [addedFeedback, setAddedFeedback] = useState(false);
 
-    // URL oficial de la imagen por SKU o primary_image
-    const imageUrl = `/images/products/${product.sku}.jpg`;
+    // Priorizar la imagen real almacenada en /storage/ para evitar 404s innecesarios
+    const primaryStorageUrl = product.primary_image
+        ? `/storage/${product.primary_image.image_path}`
+        : null;
+    const legacyImageUrl = `/images/products/${product.sku}.jpg`;
+    const imageUrl = primaryStorageUrl || legacyImageUrl;
+    const fallbackUrl = primaryStorageUrl ? legacyImageUrl : undefined;
 
     // Enlace directo a WhatsApp con plantilla de consulta de producto
     const inquiryMessage = buildProductDetailMessage(product.name, product.sku);
@@ -55,7 +60,7 @@ export default function ProductCard({ product, whatsappNumber, className = '' }:
                     src={imageUrl}
                     alt={product.name}
                     loading="lazy"
-                    fallbackSrc={product.primary_image ? `/storage/${product.primary_image.image_path}` : undefined}
+                    fallbackSrc={fallbackUrl}
                     containerClassName="w-full h-full"
                     skeletonRounded="rounded-xl"
                     className="object-contain max-h-36 sm:max-h-40 max-w-full drop-shadow-xs"

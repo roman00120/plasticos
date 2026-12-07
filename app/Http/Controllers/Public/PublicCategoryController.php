@@ -45,7 +45,7 @@ class PublicCategoryController extends Controller
             default => $query->orderBy('order', 'asc')->latest(),
         };
 
-        $products = $query->paginate(12)->withQueryString();
+        $products = $query->paginate(24)->withQueryString();
 
         return Inertia::render('Public/Catalog/Category', [
             'category' => $category,

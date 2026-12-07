@@ -76,6 +76,19 @@ class HandleInertiaRequests extends Middleware
             // Fallback to defaults if DB or table is not ready
         }
 
+        $navCategories = [];
+        try {
+            if (\Illuminate\Support\Facades\Schema::hasTable('categories')) {
+                $navCategories = \App\Models\Category::active()
+                    ->rootOnly()
+                    ->orderBy('order')
+                    ->get(['id', 'name', 'slug'])
+                    ->toArray();
+            }
+        } catch (\Throwable $e) {
+            $navCategories = [];
+        }
+
         return [
             ...parent::share($request),
             'auth' => [
@@ -86,6 +99,7 @@ class HandleInertiaRequests extends Middleware
                 'error' => fn () => $request->session()->get('error'),
             ],
             'company_settings' => $settings,
+            'nav_categories' => $navCategories,
         ];
     }
 }

@@ -11,8 +11,11 @@ interface CategoryCardProps {
 }
 
 export default function CategoryCard({ category, isActive = false, className = '' }: CategoryCardProps) {
-    // Buscar la imagen oficial en /images/categories/ o en /storage/
-    const imageUrl = `/images/categories/${category.slug}.jpg`;
+    // Priorizar la imagen oficial almacenada en /storage/categories/ y fallback a /images/categories/
+    const storageUrl = category.image_path ? `/storage/${category.image_path}` : null;
+    const legacyUrl = `/images/categories/${category.slug}.jpg`;
+    const imageUrl = storageUrl || legacyUrl;
+    const fallbackUrl = storageUrl ? legacyUrl : undefined;
 
     return (
         <Link
@@ -29,7 +32,7 @@ export default function CategoryCard({ category, isActive = false, className = '
                     src={imageUrl}
                     alt={category.name}
                     loading="lazy"
-                    fallbackSrc={category.image_path ? `/storage/${category.image_path}` : undefined}
+                    fallbackSrc={fallbackUrl}
                     containerClassName="w-full h-full"
                     skeletonRounded="rounded-lg"
                     className="object-contain max-h-full max-w-full drop-shadow-xs"

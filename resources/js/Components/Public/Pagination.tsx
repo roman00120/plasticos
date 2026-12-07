@@ -15,7 +15,7 @@ export default function Pagination({ links, className = '' }: PaginationProps) {
     if (links.length <= 3) return null;
 
     return (
-        <nav aria-label="Navegación de páginas" className={`flex justify-center items-center gap-1 ${className}`}>
+        <nav aria-label="Navegación de páginas" className={`flex flex-wrap justify-center items-center gap-1.5 ${className}`}>
             {links.map((link, index) => {
                 const isPrevious = link.label.includes('Previous') || link.label.includes('&laquo;') || link.label.includes('anterior');
                 const isNext = link.label.includes('Next') || link.label.includes('&raquo;') || link.label.includes('siguiente');

@@ -19,7 +19,7 @@ class CategoryController extends Controller
         $this->authorize('viewAny', Category::class);
 
         $categories = Category::rootOnly()
-            ->with(['children' => fn($q) => $q->withCount('products')->orderBy('order')])
+            ->with(['children' => fn($q) => $q->withCount(['subproducts as products_count'])->orderBy('order')])
             ->withCount('products')
             ->orderBy('order')
             ->get();

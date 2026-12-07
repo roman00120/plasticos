@@ -156,4 +156,5 @@ export type PageProps<
         phone_office?: string;
         email_contact?: string;
     };
+    nav_categories?: { id: number; name: string; slug: string }[];
 };
