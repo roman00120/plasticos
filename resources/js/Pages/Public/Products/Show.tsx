@@ -8,7 +8,6 @@ import ProductAttributes from '@/Components/Public/ProductAttributes';
 import ProductGrid from '@/Components/Public/ProductGrid';
 import WhatsAppButton from '@/Components/Public/WhatsAppButton';
 import {
-    Phone,
     ShieldCheck,
     Truck,
     HelpCircle,
@@ -214,19 +213,9 @@ export default function ProductShow({ product, relatedProducts = [], seo }: Prod
                                     productSku={product.sku}
                                     context="detail"
                                     label="Consultar por WhatsApp"
-                                    className="w-full sm:flex-1 py-3.5"
+                                    className="w-full py-3.5"
                                     alternativePhone={company_settings.phone_office}
                                 />
-
-                                {company_settings.phone_office && (
-                                    <a
-                                        href={`tel:${company_settings.phone_office.replace(/[^0-9]/g, '')}`}
-                                        className="inline-flex items-center justify-center gap-2 px-4 py-3.5 rounded-xl border-2 border-slate-300 text-slate-700 hover:bg-slate-100 font-semibold text-xs tracking-wide transition-colors shrink-0"
-                                    >
-                                        <Phone className="w-4 h-4 text-slate-600" />
-                                        <span>Llamar a Ventas</span>
-                                    </a>
-                                )}
                             </div>
 
                             <div className="flex items-center gap-2 mt-4 pt-4 border-t border-slate-200/60 text-[11px] text-slate-500">
