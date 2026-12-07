@@ -18,14 +18,14 @@ export default function ProductGallery({ images = [], productName, className = '
     return (
         <div className={`flex flex-col gap-4 ${className}`}>
             {/* Imagen Principal en Grande */}
-            <div className="relative aspect-square w-full bg-slate-50 border border-slate-200/90 rounded-3xl p-6 sm:p-10 flex items-center justify-center overflow-hidden shadow-xs">
+            <div className="relative aspect-square w-full max-h-[480px] bg-white border border-slate-200/90 rounded-3xl p-4 sm:p-6 flex items-center justify-center overflow-hidden shadow-xs">
                 {activeUrl ? (
                     <ProgressiveImage
                         src={activeUrl}
                         alt={`${productName} - Vista ${selectedIndex + 1}`}
                         containerClassName="w-full h-full"
                         skeletonRounded="rounded-2xl"
-                        className="object-contain max-h-full max-w-full drop-shadow-sm transition-transform duration-300 hover:scale-105"
+                        className="w-full h-full object-contain transition-transform duration-300 hover:scale-105"
                     />
                 ) : (
                     <div className="flex flex-col items-center justify-center text-slate-300">

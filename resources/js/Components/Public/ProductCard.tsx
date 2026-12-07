@@ -63,7 +63,7 @@ export default function ProductCard({ product, whatsappNumber, className = '' }:
                     fallbackSrc={fallbackUrl}
                     containerClassName="w-full h-full"
                     skeletonRounded="rounded-xl"
-                    className="object-contain max-h-36 sm:max-h-40 max-w-full drop-shadow-xs"
+                    className="w-full h-full object-contain max-h-40 sm:max-h-44"
                 />
             </Link>
 
