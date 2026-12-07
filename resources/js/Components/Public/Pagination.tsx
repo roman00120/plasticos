@@ -17,8 +17,15 @@ export default function Pagination({ links, className = '' }: PaginationProps) {
     return (
         <nav aria-label="Navegación de páginas" className={`flex flex-wrap justify-center items-center gap-1.5 ${className}`}>
             {links.map((link, index) => {
-                const isPrevious = link.label.includes('Previous') || link.label.includes('&laquo;') || link.label.includes('anterior');
-                const isNext = link.label.includes('Next') || link.label.includes('&raquo;') || link.label.includes('siguiente');
+                const lowerLabel = link.label.toLowerCase();
+                const isPrevious =
+                    lowerLabel.includes('previous') ||
+                    lowerLabel.includes('&laquo;') ||
+                    lowerLabel.includes('anterior');
+                const isNext =
+                    lowerLabel.includes('next') ||
+                    lowerLabel.includes('&raquo;') ||
+                    lowerLabel.includes('siguiente');
 
                 let content: React.ReactNode = link.label;
                 if (isPrevious) {
