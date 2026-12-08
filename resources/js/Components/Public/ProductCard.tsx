@@ -18,7 +18,7 @@ export default function ProductCard({ product, whatsappNumber, className = '' }:
 
     // Priorizar la imagen real almacenada en /storage/ con parámetro de versión para invalidar caché CDN
     const primaryStorageUrl = product.primary_image
-        ? `/storage/${product.primary_image.image_path}?v=20261207`
+        ? `/storage/${product.primary_image.image_path}?v=20261208`
         : null;
     const legacyImageUrl = `/images/products/${product.sku}.jpg`;
     const imageUrl = primaryStorageUrl || legacyImageUrl;
